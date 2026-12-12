@@ -115,34 +115,37 @@ footer{text-align:center;padding:28px 15px;background:#e8dccd;color:#765b45;marg
 
 <script>
 const imageFiles = [
-"IMG-20261212-WA0305.jpg",
-"IMG-20261212-WA2808.jpg",
-"IMG-20261212-WA3801.jpg",
-"IMG-20261212-WA4785.jpg",
-"IMG-20261212-WA5006.jpg",
-"IMG-20261212-WA5450.jpg",
-"IMG-20261212-WA5751.jpg",
-"IMG-20261212-WA6575.jpg",
-"IMG-20261212-WA8258.jpg",
-"IMG-20261212-WA8598.jpg",
-"IMG-20261212-WA9129.jpg"
+  "file_000000002e708210b3ca54af0b28dac8.png", // الأمير
+  "file_00000000143481f486628f25cc05a89a.png", // ميليسا
+  "file_00000000fc4481f4b87ad987e2c9e806.png", // زمرد
+  "file_000000007da881f4a8811f501fe38a58.png", // رغد
+  "file_000000005b1081f48b0bd699af77f029.png", // روسيليا
+  "received_2354449278431274.jpeg", // مهرة
+  "file_00000000f93882439335503fa349e1e9.png", // سيول
+  "Screenshot_2026-12-11-23-51-59-88_96b26121e545231a3c569311a54cda96.jpg", // فرح
+  "file_0000000024208210be7cf5052c4ed04d.png", // فتون
+  "file_00000000d9c88210a265c5d3a75d28e4.png", // ذهب
+  "file_000000001e0081f4b4696891e37483a6.png", // الجبادور العاصمي
+  "file_00000000a85882108703f10c856c948c.png", // جواهر
+  "IMG-20261212-WA0305.jpg", // شموخ
+  "file_00000000e72c8210a41f881649828832.png" // سحر
 ];
-const colors=["أسود","أبيض","بورغوندي","أزرق ملكي","أخضر زمردي","بيج","بني","فوشيا","زيتوني"];
-const products=[
-{name:"فستان الأمير",price:4800,image:0},
-{name:"فستان ميليسا",price:4800,image:1},
-{name:"فستان زمرد",price:4800,image:2},
-{name:"فستان رغد",price:6200,image:3},
-{name:"فستان روسيليا",price:5800,image:4},
-{name:"فستان مهرة",price:5800,image:5},
-{name:"فستان سيول",price:5500,image:6},
-{name:"فستان فرح",price:6500,image:7},
-{name:"فستان فتون",price:5500,image:8},
-{name:"فستان ذهب",price:5500,image:9,unavailable:true},
-{name:"الجبادور العاصمي",price:5500,image:10},
-{name:"فستان جواهر",price:7500,image:-1},
-{name:"فستان شموخ",price:5800,image:-1},
-{name:"فستان سحر",price:5800,image:-1}
+
+const products = [
+  {name:"فستان الأمير",price:4800,image:0},
+  {name:"فستان ميليسا",price:4800,image:1},
+  {name:"فستان زمرد",price:4800,image:2},
+  {name:"فستان رغد",price:6200,image:3},
+  {name:"فستان روسيليا",price:5800,image:4},
+  {name:"فستان مهرة",price:5800,image:5},
+  {name:"فستان سيول",price:5500,image:6},
+  {name:"فستان فرح",price:6500,image:7},
+  {name:"فستان فتون",price:5500,image:8},
+  {name:"فستان ذهب",price:5500,image:9,unavailable:true},
+  {name:"الجبادور العاصمي",price:5500,image:10},
+  {name:"فستان جواهر",price:7500,image:11},
+  {name:"فستان شموخ",price:5800,image:12},
+  {name:"فستان سحر",price:5800,image:13}
 ];
 let cart=[];
 function renderProducts(){
