@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Boutique Janna</title>
+<title>🌸 Chic &amp; Unique 🌸</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#fff8fb;color:#492d3b}
@@ -31,7 +31,7 @@ footer{text-align:center;padding:25px;background:#f6c5d8}
 </head>
 <body>
 <header>
-<h1>🌸 Boutique Janna 🌸</h1>
+<h1>🌸 Chic &amp; Unique  🌸</h1>
 <p>Élégance, féminité et beauté</p>
 </header>
 <nav>
@@ -40,7 +40,7 @@ footer{text-align:center;padding:25px;background:#f6c5d8}
 <a href="#cart">Mon panier 🛍️</a>
 </nav>
 <section class="hero" id="home">
-<h2>Bienvenue chez Boutique Janna</h2>
+<h2>Bienvenue chez 🌸 Chic &amp; Unique 🌸</h2>
 <p>Découvrez notre collection de robes élégantes ❤️</p>
 <button onclick="document.getElementById('products').scrollIntoView()">Découvrir</button>
 </section>
@@ -63,7 +63,7 @@ footer{text-align:center;padding:25px;background:#f6c5d8}
 <p>💗 Paiement à la livraison (COD)</p>
 </section>
 <footer>
-<p>🌸 Boutique Janna 🌸</p>
+<p>🌸 Chic &amp; Unique 🌸</p>
 <p>Merci pour votre confiance ❤️</p>
 </footer>
 <script>
@@ -77,7 +77,8 @@ let cart=[];
 function displayProducts(){
 document.getElementById("productGrid").innerHTML=products.map((p,i)=>`
 <div class="product">
-<img src="${p.img||'https://placehold.co/400x500/fce5ef/91385f?text=Boutique+Janna'}">
+<img src="${p.img||'https://placehold.co/400x500/fce5ef/91385f?text=Boutique+ Chic &amp; Unique 
+            '}">
 <h3>${p.name}</h3>
 <p class="price">${p.price} DA</p>
 <button onclick="addToCart(${i})">Ajouter au panier</button>
@@ -93,7 +94,7 @@ function removeItem(i){cart.splice(i,1);displayCart();}
 document.getElementById("order").addEventListener("submit",function(e){
 e.preventDefault();
 if(!cart.length){alert("Votre panier est vide !");return;}
-const msg=`Bonjour Boutique Janna 🌸
+const msg=`Bonjour Boutique 🌸 Chic &amp; Unique 🌸
 Nom: ${document.getElementById("name").value}
 Téléphone: ${document.getElementById("phone").value}
 Wilaya: ${document.getElementById("wilaya").value}
