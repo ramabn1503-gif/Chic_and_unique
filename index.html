@@ -1,101 +1,73 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chic and Unique | Boutique</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#F8F0F3;color:#2d0a1e;padding-bottom:90px}
-header{background:#4A0E2E;text-align:center;padding:28px 12px}
-header h1{margin:0;font-size:32px;color:#fff}
-header p{margin:8px 0 0;color:#EADDE3}
-header a{color:#fff}
-.hero{text-align:center;padding:28px 15px;background:#EADDE3}
-.hero h2{color:#4A0E2E;font-size:26px}
-.container{max-width:1100px;margin:auto;padding:18px 12px}
-.products{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
-.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(74,14,46,.12);padding-bottom:14px}
-.photo{height:280px;background:#F8F0F3;display:flex;align-items:center;justify-content:center;color:#6D1A4A;text-align:center;font-weight:bold;position:relative}
-.photo img{width:100%;height:100%;object-fit:cover}
-.card h3{text-align:center;color:#4A0E2E;margin:12px 10px 6px}
-.price{text-align:center;color:#6D1A4A;font-weight:bold;font-size:18px}
-.card select{width:calc(100% - 20px);margin:8px 10px;padding:10px;border:1px solid #EADDE3;border-radius:8px}
-.card button{border:0;background:#4A0E2E;color:#fff;padding:11px;border-radius:9px;font-weight:bold;cursor:pointer;width:calc(100% - 20px);margin:8px 10px 0}
-.unavailable{color:#b22;font-weight:bold;margin:10px;text-align:center}
-.available{color:#1a7a3a;font-weight:bold;margin:5px;text-align:center}
-.cart{background:#fff;padding:18px;border-radius:14px;margin-top:25px}
-.cart h2{text-align:center;color:#4A0E2E}
-.total{font-weight:bold;font-size:19px;margin:16px 0}
-form{display:grid;gap:12px}
-form input,form select,form textarea{width:100%;padding:12px;border:1px solid #EADDE3;border-radius:8px}
-.mainbtn{background:#4A0E2E;color:#fff;border:0;padding:13px;border-radius:9px;font-weight:bold;cursor:pointer}
-.plusBtn{position:fixed;bottom:70px;left:16px;width:60px;height:60px;border-radius:50%;background:#4A0E2E;color:#fff;font-size:32px;border:0;box-shadow:0 4px 15px rgba(0,0,0,.3);cursor:pointer;z-index:20;display:none}
-footer{text-align:center;background:#4A0E2E;color:#fff;padding:22px;margin-top:30px}
-footer a{color:#fff;font-weight:bold}
-.bottom{position:fixed;bottom:0;right:0;left:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #eee;z-index:10}
-.bottom a{font-size:22px;text-decoration:none}
-#adminForm{display:none;background:#fff;padding:18px;border-radius:14px;margin-top:20px;border:2px solid #4A0E2E}
-#adminForm input,#adminForm select{width:100%;padding:12px;margin:7px 0;border:1px solid #EADDE3;border-radius:8px}
-#loginBox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;align-items:center;justify-content:center}
-#loginBox div{background:#fff;padding:22px;border-radius:14px;width:88%;max-width:320px;text-align:center}
-@media(min-width:650px){.products{grid-template-columns:repeat(3,1fr)}.photo{height:320px}}
-</style>
-</head>
-<body>
-<header><h1>Chic and Unique</h1><p>Élégance • Féminité • Style</p><a href="https://www.instagram.com/chicandunique__" target="_blank">📸 @chicandunique__</a></header>
-<section class="hero"><h2>Chic and Unique COLLECTION 💜</h2><p>استكشفي جميع منتجات Chic and Unique</p></section>
-<main class="container">
-<h2 style="text-align:center;color:#4A0E2E">تشكيلتنا</h2>
-<div id="emptyMsg" style="text-align:center;padding:30px;background:#fff;border-radius:14px">لا توجد فساتين بعد<br>ترقبوا الكوليكسيون الجديدة قريبا 💜</div>
-<div class="products" id="productsList"></div>
-<div id="adminForm">
-<h2 style="text-align:center;color:#4A0E2E">➕ إضافة فستان جديد</h2>
-<label>اسم الفستان:</label><input id="pName" placeholder="مثلا: فستان الأمير">
-<label>المبلغ:</label><input id="pPrice" type="number" placeholder="مثلا: 4800">
-<label>الألوان:</label><input id="pColors" placeholder="مثلا: بورغاندي, أسود">
-<label>التوفر - انتي اللي تختاريها:</label><select id="pAvailable"><option value="متوفر ✅">متوفر ✅</option><option value="غير متوفر ❌">غير متوفر ❌</option></select>
-<label>صور الفستان كامل:</label><input id="pImages" type="file" accept="image/*" multiple>
-<div id="previewBox" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-<button class="mainbtn" onclick="saveProduct()">تأكيد و نشر في الموقع ✅</button>
-<button class="mainbtn" style="background:#ccc;color:#333" onclick="closeForm()">إلغاء</button>
-</div>
-<section class="cart" id="cart"><h2>🛒 سلة المشتريات</h2><div id="cartItems">السلة فارغة حاليا</div><div class="total" id="total">المجموع: 0 دج</div>
-<form id="orderForm"><input id="customer" placeholder="الاسم واللقب" required><input id="phone" placeholder="رقم الهاتف" required><select id="wilaya" required><option value="">اختاري الولاية</option><option>باتنة</option><option>الجزائر</option><option>وهران</option><option>قسنطينة</option><option>سطيف</option><option>بسكرة</option><option>أخرى</option></select><textarea id="address" placeholder="العنوان" required></textarea><button class="mainbtn" type="submit">إرسال الطلب عبر WhatsApp</button></form></section>
-</main>
-<footer><strong>Chic and Unique</strong><p><a href="https://www.instagram.com/chicandunique__" target="_blank">@chicandunique__</a></p><p>Merci pour votre confiance 💗</p></footer>
-<button class="plusBtn" id="plusBtn" onclick="openForm()">+</button>
-<div class="bottom"><a href="#">🏠</a><a href="#" onclick="openLogin();return false">🔐</a><a href="#cart">🛒</a></div>
-<div id="loginBox"><div><h3>دخول الأدمن - غير ليك</h3><input id="pass" type="password" placeholder="كلمة السر 1234" style="width:100%;padding:12px"><button class="mainbtn" onclick="checkPass()" style="margin-top:10px">دخول</button></div></div>
-<script>
-let products = JSON.parse(localStorage.getItem('chic_products_v2') || '[]');
-let isAdmin=false, editIndex=-1, tempImages=[], cart=[];
-function saveAll(){ localStorage.setItem('chic_products_v2', JSON.stringify(products)); }
-function renderProducts(){
-const list=document.getElementById("productsList");
-document.getElementById("emptyMsg").style.display = products.length ? "none" : "block";
-list.innerHTML = products.map((p,i)=>`
-<div class="card">
-<div class="photo">${p.images && p.images.length ? `<img src="${p.images[0]}">` : `📷<br>${p.name}`}</div>
-<h3>${p.name}</h3><div class="price">${p.price} دج</div>
-<div style="text-align:center;font-size:13px">${p.colors.join(" - ")}</div>
-<div class="${p.available.includes('غير')?'unavailable':'available'}">${p.available}</div>
-${p.available.includes('غير')?'':`<select id="color${i}">${p.colors.map(c=>`<option>${c}</option>`).join("")}</select><button onclick="addToCart(${i})">أضيفي إلى السلة</button>`}
-${isAdmin?`<button onclick="editProduct(${i})" style="background:#EADDE3;color:#333">تعديل ✏️</button><button onclick="deleteProduct(${i})" style="background:#f8d7da;color:#a00">حذف 🗑️</button>`:''}
-</div>`).join("");
-}
-function addToCart(i){ const p=products[i]; const color=document.getElementById("color"+i)?.value||p.colors[0]||""; const f=cart.find(x=>x.name===p.name&&x.color===color); if(f)f.qty++; else cart.push({name:p.name,price:p.price,color,qty:1}); renderCart(); alert("تمت الإضافة 💗"); }
-function renderCart(){ const b=document.getElementById("cartItems"); if(!cart.length) b.innerHTML="السلة فارغة حاليا"; else b.innerHTML=cart.map((x,i)=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee"><div>${x.name} - ${x.color} × ${x.qty} - ${x.price*x.qty} دج</div><button onclick="cart.splice(${i},1);renderCart()">حذف</button></div>`).join(""); document.getElementById("total").textContent="المجموع: "+cart.reduce((s,x)=>s+x.price*x.qty,0)+" دج"; }
-function openLogin(){ document.getElementById("loginBox").style.display="flex"; }
-function checkPass(){ if(document.getElementById("pass").value==="1234"){ isAdmin=true; document.getElementById("loginBox").style.display="none"; document.getElementById("plusBtn").style.display="block"; renderProducts(); alert("مرحبا بيك! اضغطي على + باش تزيدي فستان"); } else alert("كلمة السر غالطة"); }
-function openForm(){ document.getElementById("adminForm").style.display="block"; window.scrollTo({top:document.getElementById("adminForm").offsetTop,behavior:"smooth"}); }
-function closeForm(){ document.getElementById("adminForm").style.display="none"; editIndex=-1; tempImages=[]; document.getElementById("pName").value=""; document.getElementById("pPrice").value=""; document.getElementById("pColors").value=""; document.getElementById("previewBox").innerHTML=""; }
-document.getElementById("pImages").addEventListener("change",function(e){ tempImages=[]; document.getElementById("previewBox").innerHTML=""; [...e.target.files].forEach(f=>{ const r=new FileReader(); r.onload=()=>{ tempImages.push(r.result); document.getElementById("previewBox").innerHTML+=`<img src="${r.result}" style="width:80px;height:100px;object-fit:cover;border-radius:8px">`; }; r.readAsDataURL(f); }); });
-function saveProduct(){ const name=document.getElementById("pName").value; const price=parseInt(document.getElementById("pPrice").value); const colors=document.getElementById("pColors").value.split(",").map(s=>s.trim()).filter(Boolean); const available=document.getElementById("pAvailable").value; if(!name||!price){ alert("عمري الاسم و المبلغ"); return; } if(editIndex>=0){ products[editIndex]={...products[editIndex],name,price,colors,available,images:tempImages.length?tempImages:products[editIndex].images}; editIndex=-1; } else { products.push({name,price,colors,available,images:tempImages}); } saveAll(); renderProducts(); closeForm(); alert("تم النشر ✅"); }
-function editProduct(i){ const p=products[i]; editIndex=i; openForm(); document.getElementById("pName").value=p.name; document.getElementById("pPrice").value=p.price; document.getElementById("pColors").value=p.colors.join(", "); document.getElementById("pAvailable").value=p.available; tempImages=p.images||[]; }
-function deleteProduct(i){ if(confirm("تحذفي "+products[i].name+" ؟")){ products.splice(i,1); saveAll(); renderProducts(); } }
-document.getElementById("orderForm").addEventListener("submit",function(e){ e.preventDefault(); if(!cart.length){alert("السلة فارغة");return;} let msg="طلب جديد من Chic and Unique%0A"; cart.forEach(x=>{msg+=encodeURIComponent(x.name+" - "+x.color+" - "+x.qty+" - "+x.price*x.qty+" دج")+"%0A";}); msg+="المجموع: "+cart.reduce((s,x)=>s+x.price*x.qty,0)+" دج"; window.open("https://wa.me/213XXXXXXXXX?text="+msg,"_blank"); });
-renderProducts(); renderCart();
-</script>
-</body>
-  </html>
+
+create table public.products (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  price integer not null,
+  colors text[] default '{}',
+  images text[] default '{}',
+  available boolean default true,
+  created_at timestamptz default now()
+);
+
+alter table public.products enable row level security;
+
+create policy "Public can view products"
+on public.products for select
+using (true);
+
+create policy "Admin can add products"
+on public.products for insert
+to authenticated
+with check (true);
+
+create policy "Admin can edit products"
+on public.products for update
+to authenticated
+using (true)
+with check (true);
+
+create policy "Admin can delete products"
+on public.products for delete
+to authenticated
+using (true);
+
+insert into storage.buckets (id, name, public)
+values ('dress-images', 'dress-images', true)
+on conflict (id) do nothing;
+
+create policy "Public can view dress images"
+on storage.objects for select
+using (bucket_id = 'dress-images');
+
+create policy "Admin can upload dress images"
+on storage.objects for insert
+to authenticated
+with check (bucket_id = 'dress-images');
+
+create policy "Admin can delete dress images"
+on storage.objects for delete
+to authenticated
+using (bucket_id = 'dress-images');
+
+create table public.orders (
+  id uuid primary key default gen_random_uuid(),
+  customer_name text not null,
+  phone text not null,
+  wilaya text not null,
+  address text,
+  items jsonb not null,
+  total integer not null,
+  created_at timestamptz default now()
+);
+
+alter table public.orders enable row level security;
+
+create policy "Customers can place orders"
+on public.orders for insert
+to anon, authenticated
+with check (true);
+
+create policy "Admin can view orders"
+on public.orders for select
+to authenticated
+using (true);
