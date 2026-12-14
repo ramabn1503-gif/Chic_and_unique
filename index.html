@@ -1,73 +1,575 @@
 
-create table public.products (
-  id uuid primary key default gen_random_uuid(),
-  name text not null,
-  price integer not null,
-  colors text[] default '{}',
-  images text[] default '{}',
-  available boolean default true,
-  created_at timestamptz default now()
-);
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F7F2EC">
+<title>Chic & Unique | Boutique</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-alter table public.products enable row level security;
+<style>
+:root {
+  --cream:#F7F2EC;
+  --beige:#EDE2D6;
+  --brown:#A88B73;
+  --dark:#594638;
+  --gold:#C4A77D;
+  --white:#FFFCF8;
+  --border:#E6D9CC;
+  --green:#65836B;
+  --red:#A85F55;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ margin:0;background:var(--cream);color:var(--dark);
+ font-family:"Segoe UI",Tahoma,sans-serif;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+header{
+ background:var(--white);text-align:center;padding:23px 10px;
+ border-bottom:1px solid var(--border);
+}
+.logo{
+ font-family:Georgia,serif;font-size:32px;
+ letter-spacing:2px;color:var(--dark);
+}
+.subtitle{
+ color:var(--brown);font-size:11px;
+ letter-spacing:4px;margin-top:8px;
+}
+nav{
+ display:flex;justify-content:center;align-items:center;
+ gap:22px;flex-wrap:wrap;padding:15px;
+ background:var(--beige);
+}
+nav a{
+ color:var(--dark);text-decoration:none;font-size:14px;
+}
+nav a:hover{color:var(--gold)}
+.hero{
+ text-align:center;padding:65px 15px 55px;
+ background:linear-gradient(135deg,#F0E5D9,#F9F5EF,#E9DCCF);
+}
+.hero h1{
+ font-family:Georgia,serif;font-size:36px;
+ font-weight:normal;letter-spacing:2px;
+}
+.hero p{color:#8A705C;font-size:15px}
+.main-btn{
+ background:var(--brown);color:white;border:0;
+ padding:13px 25px;border-radius:2px;
+}
+.main-btn:hover{background:var(--dark)}
+.section-title{
+ text-align:center;font-family:Georgia,serif;
+ font-size:27px;font-weight:normal;color:var(--dark);
+ margin:42px 0 25px;
+}
+.products{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+ gap:22px;padding:15px;max-width:1200px;margin:auto;
+}
+.card{
+ background:var(--white);border:1px solid var(--border);
+ overflow:hidden;transition:.2s;
+}
+.card:hover{box-shadow:0 5px 20px #59463812}
+.gallery{
+ display:flex;overflow-x:auto;scroll-snap-type:x mandatory;
+ aspect-ratio:3/4;background:var(--beige);
+ scrollbar-width:thin;
+}
+.gallery img{
+ width:100%;height:100%;object-fit:cover;
+ flex:0 0 100%;scroll-snap-align:start;
+}
+.info{text-align:center;padding:15px}
+.info h3{
+ font-family:Georgia,serif;font-weight:normal;font-size:20px;
+ margin:8px 0;
+}
+.colors{font-size:12px;color:#927962;line-height:2}
+.price{font-size:19px;color:var(--brown);font-weight:bold}
+.status{font-size:12px;margin:9px}
+.available{color:var(--green)}
+.unavailable{color:var(--red)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.panel{
+ background:var(--white);border:1px solid var(--border);
+ max-width:680px;margin:28px auto;padding:22px;
+}
+.panel h2,.panel h3{color:var(--dark)}
+input,textarea,select{
+ width:100%;padding:12px;margin:7px 0;
+ border:1px solid var(--border);
+ background:#fffdf9;color:var(--dark);
+ border-radius:2px;
+}
+textarea{min-height:75px}
+label{display:block;margin-top:13px;font-size:14px}
+button.secondary{
+ background:transparent;color:var(--dark);
+ border:1px solid var(--brown);padding:10px 15px;
+}
+button.danger{background:#A85F55;color:white;border:0;padding:9px}
+.hidden{display:none!important}
+.cart-line{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:8px;padding:12px 4px;border-bottom:1px solid var(--border);
+ flex-wrap:wrap;
+}
+footer{
+ margin-top:55px;background:var(--beige);
+ text-align:center;padding:35px 15px;color:var(--dark);
+}
+footer a{color:var(--dark)}
+#adminAccess{cursor:pointer}
+.admin-card{
+ border-bottom:1px solid var(--border);
+ padding:12px 0;
+}
+.admin-actions{display:flex;gap:5px;flex-wrap:wrap}
+.small{font-size:12px;color:#947D68}
+@media(max-width:550px){
+ .logo{font-size:27px}
+ .hero h1{font-size:29px}
+ .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .info{padding:9px}
+ .info h3{font-size:16px}
+ .price{font-size:16px}
+ nav{gap:12px}
+}
+</style>
+</head>
 
-create policy "Public can view products"
-on public.products for select
-using (true);
+<body>
+<header>
+ <div class="logo">Chic & Unique</div>
+ <div class="subtitle">ELEGANCE · STYLE · FEMININITY</div>
+</header>
 
-create policy "Admin can add products"
-on public.products for insert
-to authenticated
-with check (true);
+<nav>
+ <a href="#home">Accueil</a>
+ <a href="#collection">Collection</a>
+ <a href="#cart">Panier (<span id="cartCount">0</span>)</a>
+ <a href="https://www.instagram.com/chicandunique__/" target="_blank" rel="noopener">Instagram</a>
+</nav>
 
-create policy "Admin can edit products"
-on public.products for update
-to authenticated
-using (true)
-with check (true);
+<section class="hero" id="home">
+ <h1>Chic & Unique</h1>
+ <p>Découvrez notre univers d'élégance et de féminité.</p>
+ <a href="#collection"><button class="main-btn">Découvrir nos robes</button></a>
+</section>
 
-create policy "Admin can delete products"
-on public.products for delete
-to authenticated
-using (true);
+<h2 class="section-title" id="collection">Notre Collection</h2>
+<div class="products" id="products">
+ <p>Chargement...</p>
+</div>
 
-insert into storage.buckets (id, name, public)
-values ('dress-images', 'dress-images', true)
-on conflict (id) do nothing;
+<section class="panel" id="cart">
+ <h2 class="section-title">Mon Panier</h2>
+ <div id="cartItems">Votre panier est vide.</div>
+ <h3>Total : <span id="cartTotal">0</span> DA</h3>
+ <h3>Informations de livraison</h3>
+ <form id="orderForm">
+  <input id="customerName" placeholder="Nom et prénom" required>
+  <input id="phone" type="tel" placeholder="Téléphone" required>
+  <input id="wilaya" placeholder="Wilaya" required>
+  <textarea id="address" placeholder="Adresse de livraison"></textarea>
+  <button class="main-btn" type="submit">Confirmer ma commande</button>
+ </form>
+ <p id="orderMessage"></p>
+ <p class="small">Paiement à la livraison · Cash on Delivery</p>
+</section>
 
-create policy "Public can view dress images"
-on storage.objects for select
-using (bucket_id = 'dress-images');
+<!-- Connexion administratrice -->
+<section class="panel hidden" id="adminLogin">
+ <h2>Administration privée</h2>
+ <form id="loginForm">
+  <input id="adminEmail" type="email" placeholder="Email administratrice" required>
+  <input id="adminPassword" type="password" placeholder="Mot de passe" required>
+  <button class="main-btn">Connexion</button>
+ </form>
+ <p id="loginMessage"></p>
+</section>
 
-create policy "Admin can upload dress images"
-on storage.objects for insert
-to authenticated
-with check (bucket_id = 'dress-images');
+<!-- لوحة التحكم -->
+<section class="panel hidden" id="dashboard">
+ <h2 class="section-title">Mon espace de gestion</h2>
+ <button class="secondary" id="logoutBtn">Déconnexion</button>
+ <button class="main-btn" id="newBtn">+ Ajouter une robe</button>
 
-create policy "Admin can delete dress images"
-on storage.objects for delete
-to authenticated
-using (bucket_id = 'dress-images');
+ <form id="productForm" class="hidden">
+  <h3 id="formTitle">Nouvelle robe</h3>
+  <input type="hidden" id="productId">
 
-create table public.orders (
-  id uuid primary key default gen_random_uuid(),
-  customer_name text not null,
-  phone text not null,
-  wilaya text not null,
-  address text,
-  items jsonb not null,
-  total integer not null,
-  created_at timestamptz default now()
-);
+  <label>Nom du modèle</label>
+  <input id="productName" placeholder="Nom de la robe" required>
 
-alter table public.orders enable row level security;
+  <label>Prix en DA</label>
+  <input id="productPrice" type="number" min="1" placeholder="4800" required>
 
-create policy "Customers can place orders"
-on public.orders for insert
-to anon, authenticated
-with check (true);
+  <label>Couleurs (séparées par une virgule)</label>
+  <input id="productColors" placeholder="Noir, Bordeaux, Vert">
 
-create policy "Admin can view orders"
-on public.orders for select
-to authenticated
-using (true);
+  <label>Photos de la robe et de ses différentes couleurs</label>
+  <input id="productImages" type="file" accept="image/*" multiple>
+  <p class="small">Tu peux sélectionner plusieurs photos à la fois.</p>
+  <div id="oldImages"></div>
+
+  <label>Disponibilité</label>
+  <select id="productAvailability">
+   <option value="true">Disponible</option>
+   <option value="false">Non disponible</option>
+  </select>
+
+  <button class="main-btn" type="submit">Enregistrer et publier</button>
+  <button class="secondary" type="button" id="cancelBtn">Annuler</button>
+  <p id="saveMessage"></p>
+ </form>
+
+ <h3>Mes robes</h3>
+ <div id="adminProducts"></div>
+
+ <h3>Commandes reçues</h3>
+ <div id="adminOrders"></div>
+</section>
+
+<footer>
+ <p id="adminAccess">Chic & Unique</p>
+ <p>Un style unique, une élégance intemporelle.</p>
+ <a href="https://www.instagram.com/chicandunique__/" target="_blank" rel="noopener">
+  Instagram @chicandunique__
+ </a>
+ <p class="small">© 2026 Chic & Unique</p>
+</footer>
+
+<script>
+// 1. CONFIGURATION SUPABASE
+const SUPABASE_URL = "TON_PROJECT_URL";
+const SUPABASE_KEY = "TA_PUBLISHABLE_KEY";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let products=[];
+let cart=[];
+let session=null;
+let editingImages=[];
+
+const $=id=>document.getElementById(id);
+
+function safe(v){
+ return String(v??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ })[c]);
+}
+
+// 2. CHARGER LES PRODUITS
+async function loadProducts(){
+ const {data,error}=await db.from('products')
+ .select('*').order('created_at',{ascending:false});
+ if(error){
+  $('products').textContent='Erreur de chargement.';
+  console.error(error);
+  return;
+ }
+ products=data||[];
+ renderProducts();
+ renderAdminProducts();
+}
+
+function renderProducts(){
+ const box=$('products');
+ box.innerHTML='';
+ if(!products.length){
+  box.innerHTML='<p>Aucune robe pour le moment.</p>';
+  return;
+ }
+ products.forEach(p=>{
+  const images=p.images||[];
+  const gallery=images.length
+   ?images.map(url=>`<img src="${safe(url)}" alt="${safe(p.name)}" loading="lazy">`).join('')
+   :'<div style="padding:45px;text-align:center">Photo à venir</div>';
+
+  const card=document.createElement('article');
+  card.className='card';
+  card.innerHTML=`
+   <div class="gallery">${gallery}</div>
+   <div class="info">
+    <h3>${safe(p.name)}</h3>
+    <div class="colors">${(p.colors||[]).map(c=>safe(c)).join(' · ')}</div>
+    <p class="price">${Number(p.price).toLocaleString('fr-FR')} DA</p>
+    <p class="status ${p.available?'available':'unavailable'}">
+     ${p.available?'Disponible':'Non disponible'}
+    </p>
+    <button class="main-btn" data-add="${p.id}" ${!p.available?'disabled':''}>
+     Ajouter au panier
+    </button>
+   </div>`;
+  box.appendChild(card);
+ });
+}
+
+// 3. PANIER
+$('products').addEventListener('click',e=>{
+ const id=e.target.dataset.add;
+ if(!id)return;
+ const p=products.find(x=>x.id===id);
+ if(!p||!p.available)return;
+ const item=cart.find(x=>x.id===id);
+ if(item)item.qty++;
+ else cart.push({id:p.id,name:p.name,price:p.price,qty:1});
+ renderCart();
+});
+
+function renderCart(){
+ const box=$('cartItems');
+ box.innerHTML='';
+ let total=0,count=0;
+ cart.forEach(item=>{
+  total+=item.price*item.qty;
+  count+=item.qty;
+  const line=document.createElement('div');
+  line.className='cart-line';
+  line.innerHTML=`
+   <span>${safe(item.name)} × ${item.qty}</span>
+   <span>${(item.price*item.qty).toLocaleString('fr-FR')} DA</span>
+   <button class="secondary" data-minus="${item.id}">−</button>
+   <button class="secondary" data-plus="${item.id}">+</button>`;
+  box.appendChild(line);
+ });
+ if(!cart.length)box.textContent='Votre panier est vide.';
+ $('cartCount').textContent=count;
+ $('cartTotal').textContent=total.toLocaleString('fr-FR');
+}
+
+$('cartItems').addEventListener('click',e=>{
+ const minus=e.target.dataset.minus;
+ const plus=e.target.dataset.plus;
+ if(!minus&&!plus)return;
+ const item=cart.find(x=>x.id=== (minus||plus));
+ if(!item)return;
+ if(minus)item.qty--;
+ if(plus)item.qty++;
+ if(item.qty<=0)cart=cart.filter(x=>x.id!==item.id);
+ renderCart();
+});
+
+// 4. COMMANDES
+$('orderForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!cart.length)return alert('Votre panier est vide.');
+
+ for(const item of cart){
+  const p=products.find(x=>x.id===item.id);
+  if(!p||!p.available)return alert('Un produit est indisponible.');
+ }
+
+ const total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+ const {error}=await db.from('orders').insert({
+  customer_name:$('customerName').value.trim(),
+  phone:$('phone').value.trim(),
+  wilaya:$('wilaya').value.trim(),
+  address:$('address').value.trim(),
+  items:cart,
+  total
+ });
+ if(error){
+  $('orderMessage').textContent='Erreur. Veuillez réessayer.';
+  console.error(error);
+  return;
+ }
+ $('orderMessage').textContent='Merci ! Votre commande est enregistrée.';
+ cart=[];
+ renderCart();
+ e.target.reset();
+});
+
+// 5. ACCÈS ADMIN
+let clicks=0;
+$('adminAccess').addEventListener('click',()=>{
+ clicks++;
+ if(clicks>=5){
+  clicks=0;
+  $('adminLogin').classList.remove('hidden');
+  $('adminLogin').scrollIntoView({behavior:'smooth'});
+ }
+});
+
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const {data,error}=await db.auth.signInWithPassword({
+  email:$('adminEmail').value,
+  password:$('adminPassword').value
+ });
+ if(error){
+  $('loginMessage').textContent='Identifiants incorrects.';
+  return;
+ }
+ session=data.session;
+ showDashboard();
+});
+
+async function showDashboard(){
+ $('adminLogin').classList.add('hidden');
+ $('dashboard').classList.remove('hidden');
+ await loadProducts();
+ await loadOrders();
+}
+
+$('logoutBtn').addEventListener('click',async()=>{
+ await db.auth.signOut();
+ session=null;
+ $('dashboard').classList.add('hidden');
+ $('adminLogin').classList.remove('hidden');
+});
+
+// 6. AJOUT ET MODIFICATION DES ROBES
+function newProduct(){
+ editingImages=[];
+ $('productForm').reset();
+ $('productId').value='';
+ $('oldImages').textContent='';
+ $('formTitle').textContent='Ajouter une nouvelle robe';
+ $('productForm').classList.remove('hidden');
+ $('productForm').scrollIntoView({behavior:'smooth'});
+}
+
+function cancelEdit(){
+ $('productForm').classList.add('hidden');
+}
+
+$('newBtn').addEventListener('click',newProduct);
+$('cancelBtn').addEventListener('click',cancelEdit);
+
+function renderAdminProducts(){
+ const box=$('adminProducts');
+ box.innerHTML='';
+ products.forEach(p=>{
+  const row=document.createElement('div');
+  row.className='admin-card';
+  row.innerHTML=`
+   <strong>${safe(p.name)}</strong> — ${Number(p.price).toLocaleString('fr-FR')} DA
+   <div class="small">${p.available?'Disponible':'Non disponible'}</div>
+   <div class="admin-actions">
+    <button class="secondary" data-edit="${p.id}">Modifier</button>
+    <button class="danger" data-delete="${p.id}">Supprimer</button>
+   </div>`;
+  box.appendChild(row);
+ });
+}
+
+$('adminProducts').addEventListener('click',async e=>{
+ const id=e.target.dataset.edit||e.target.dataset.delete;
+ if(!id)return;
+ const p=products.find(x=>x.id===id);
+ if(e.target.dataset.edit){
+  editingImages=[...(p.images||[])];
+  $('productId').value=p.id;
+  $('productName').value=p.name;
+  $('productPrice').value=p.price;
+  $('productColors').value=(p.colors||[]).join(', ');
+  $('productAvailability').value=String(p.available);
+  $('oldImages').textContent=`${editingImages.length} photo(s) déjà enregistrée(s).`;
+  $('formTitle').textContent='Modifier '+p.name;
+  $('productForm').classList.remove('hidden');
+  $('productForm').scrollIntoView({behavior:'smooth'});
+ }else if(confirm('Supprimer cette robe ?')){
+  const {error}=await db.from('products').delete().eq('id',id);
+  if(error)alert('Erreur de suppression.');
+  else await loadProducts();
+ }
+});
+
+// 7. رفع الصور وحفظ المنتج
+$('productForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!session)return alert('Connexion administratrice requise.');
+
+ const message=$('saveMessage');
+ message.textContent='Téléchargement en cours...';
+ const files=[...$('productImages').files];
+ const uploaded=[];
+
+ for(const file of files){
+  if(!file.type.startsWith('image/')){
+   message.textContent='Fichier image non valide.';
+   return;
+  }
+  const ext=file.name.split('.').pop().replace(/[^a-zA-Z0-9]/g,'')||'jpg';
+  const path=`${crypto.randomUUID()}.${ext}`;
+  const {error}=await db.storage.from('dress-images').upload(path,file);
+  if(error){
+   message.textContent='Erreur de téléchargement des photos.';
+   console.error(error);
+   return;
+  }
+  const {data}=db.storage.from('dress-images').getPublicUrl(path);
+  uploaded.push(data.publicUrl);
+ }
+
+ const product={
+  name:$('productName').value.trim(),
+  price:Number($('productPrice').value),
+  colors:$('productColors').value.split(',').map(x=>x.trim()).filter(Boolean),
+  images:[...editingImages,...uploaded],
+  available:$('productAvailability').value==='true'
+ };
+
+ const id=$('productId').value;
+ const result=id
+  ?await db.from('products').update(product).eq('id',id)
+  :await db.from('products').insert(product);
+
+ if(result.error){
+  message.textContent='Erreur : '+result.error.message;
+  return;
+ }
+ message.textContent='Produit publié avec succès !';
+ $('productForm').classList.add('hidden');
+ await loadProducts();
+});
+
+// 8. عرض الطلبات للإدارة
+async function loadOrders(){
+ const box=$('adminOrders');
+ const {data,error}=await db.from('orders')
+ .select('*').order('created_at',{ascending:false});
+ if(error){
+  box.textContent='Impossible de charger les commandes.';
+  return;
+ }
+ box.innerHTML='';
+ (data||[]).forEach(o=>{
+  const row=document.createElement('div');
+  row.className='admin-card';
+  const details=(o.items||[]).map(x=>
+   `${safe(x.name)} × ${Number(x.qty)}`
+  ).join(' / ');
+  row.innerHTML=`
+   <strong>${safe(o.customer_name)}</strong><br>
+   Téléphone : ${safe(o.phone)}<br>
+   Wilaya : ${safe(o.wilaya)}<br>
+   Adresse : ${safe(o.address||'Non renseignée')}<br>
+   Produits : ${details}<br>
+   Total : ${Number(o.total).toLocaleString('fr-FR')} DA<br>
+   <small>${new Date(o.created_at).toLocaleString('fr-FR')}</small>`;
+  box.appendChild(row);
+ });
+}
+
+// 9. RESTAURER SESSION
+db.auth.getSession().then(({data})=>{
+ if(data.session){
+  session=data.session;
+  showDashboard();
+ }
+});
+
+loadProducts();
+renderCart();
+</script>
+</body>
+</html>
