@@ -249,7 +249,7 @@ footer a{color:var(--dark)}
 
 <script>
 // 1. CONFIGURATION SUPABASE
-const SUPABASE_URL = "https://supabase.com/dashboard/project/blmimlidkaxopkijwflg/settings/api-keys";
+const SUPABASE_URL = "https://blmimlidkaxopkijwflg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_SqtfmsuOo2ITg2LiyasAjw_Zla2f2Dy";
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
@@ -500,7 +500,7 @@ $('productForm').addEventListener('submit',async e=>{
   }
   const ext=file.name.split('.').pop().replace(/[^a-zA-Z0-9]/g,'')||'jpg';
   const path=`${crypto.randomUUID()}.${ext}`;
-  const {error}=await db.storage.from('dress-images').upload(path,file);
+  const {error}=await db.storage.from('products').upload(path,file);
   if(error){
    message.textContent='Erreur de téléchargement des photos.';
    console.error(error);
